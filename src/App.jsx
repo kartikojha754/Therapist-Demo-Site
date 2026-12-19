@@ -4,6 +4,7 @@ import { HeroSection } from './components/HeroSection';
 import { AboutWithCredentials } from './components/AboutWithCredentials';
 import { BookingModal } from './components/BookingModal';
 import { FaqSection } from './components/FaqSection';
+import { Footer } from './components/Footer';
 import { ChatWidget } from './components/ChatWidget';
 
 export function App() {
@@ -35,6 +36,8 @@ export function App() {
         <AboutWithCredentials onOpenBooking={handleOpenBooking} />
         <FaqSection />
       </main>
+
+      <Footer onOpenBooking={handleOpenBooking} />
 
       <BookingModal
         isOpen={isBookingOpen}

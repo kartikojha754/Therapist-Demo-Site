@@ -2,15 +2,39 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'FAQs', href: '#faqs' },
+  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'faqs', label: 'FAQs', href: '#faqs' },
 ];
 
 export function Navbar({ onOpenBooking }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
   const drawerId = useId();
   const menuButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+
+    const sections = NAV_LINKS.map((link) => document.getElementById(link.id)).filter(Boolean);
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -57,16 +81,28 @@ export function Navbar({ onOpenBooking }) {
           className="hidden lg:flex items-center gap-8"
         >
           <ul className="flex items-center gap-7">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="text-[15px] font-medium text-olivegray hover:text-pine transition-colors py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 focus-visible:ring-offset-mist rounded"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={`inline-flex items-center gap-1.5 text-[15px] font-medium transition-colors py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 focus-visible:ring-offset-mist rounded ${
+                      isActive ? 'text-pine font-semibold' : 'text-olivegray hover:text-pine'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full bg-[#C9B79C] transition-opacity duration-200 ${
+                        isActive ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
 
           <button
@@ -113,16 +149,28 @@ export function Navbar({ onOpenBooking }) {
         className="lg:hidden border-t border-eucalyptus bg-mist"
       >
         <nav aria-label="Mobile navigation" className="px-5 py-4 flex flex-col gap-1">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setDrawerOpen(false)}
-              className="py-3 text-[15.5px] font-medium text-spruce hover:text-pine border-b border-eucalyptus/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine rounded"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={() => setDrawerOpen(false)}
+                className={`flex items-center gap-2 py-3 text-[15.5px] font-medium border-b border-eucalyptus/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine rounded ${
+                  isActive ? 'text-pine font-semibold' : 'text-spruce hover:text-pine'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full bg-[#C9B79C] transition-opacity duration-200 ${
+                    isActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+                <span>{link.label}</span>
+              </a>
+            );
+          })}
           <button
             type="button"
             onClick={handleScheduleClick}

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 
 // Calm nature/water placeholder image — swap this URL with your approved hero backdrop
 const HERO_BG_IMAGE_URL =
@@ -39,7 +39,7 @@ export function HeroSection({ onOpenBooking }) {
       />
 
       {/* Layer 3: Centered Hero Content */}
-      <div className="relative z-10 w-full px-5 py-12 lg:px-8 lg:py-20 max-w-3xl mx-auto text-center flex flex-col items-center justify-center">
+      <div className="relative z-10 w-full px-5 pt-12 pb-24 lg:px-8 lg:pt-20 lg:pb-28 max-w-3xl mx-auto text-center flex flex-col items-center justify-center">
         <p className="text-[11px] lg:text-xs uppercase tracking-[0.14em] text-sand font-medium mb-3 lg:mb-4">
           COUPLES THERAPIST IN AUSTIN
         </p>
@@ -85,6 +85,19 @@ export function HeroSection({ onOpenBooking }) {
           Not sure where to start? Book a free 15-min intro call &rarr;
         </button>
       </div>
+
+      {/* Quiet Scroll-Down Cue */}
+      <a
+        href="#about"
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 inline-flex flex-col items-center gap-1.5 text-xs tracking-widest uppercase text-[#F4F1EC]/70 hover:text-[#F4F1EC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand rounded px-2 py-1"
+      >
+        <span>Scroll to meet me</span>
+        <ChevronDown
+          className="h-4 w-4 animate-bounce [animation-duration:2.6s] motion-reduce:animate-none"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+      </a>
     </section>
   );
 }

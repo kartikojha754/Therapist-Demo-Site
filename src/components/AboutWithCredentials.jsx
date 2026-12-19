@@ -1,13 +1,27 @@
 import { THERAPIST_ABOUT } from '../data/therapistAboutData';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
+
+const JOURNEY_STEPS = [
+  { num: '01', label: 'Free 15-min call' },
+  { num: '02', label: 'First 50-min session' },
+  { num: '03', label: 'Steady weekly progress' },
+];
 
 export function AboutWithCredentials({ onOpenBooking }) {
+  const [cardRef, isVisible] = useRevealOnScroll();
+
   return (
     <section
       id="about"
       aria-labelledby="about-credentials-heading"
       className="bg-gradient-to-b from-[#1A2B24] via-[#7A7566] to-[#D8C8B4] px-5 py-16 md:px-8 md:py-24"
     >
-      <div className="max-w-5xl mx-auto bg-[#F7F3EE]/80 backdrop-blur-md border border-[#8C7258]/20 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-[#1A2B24]/15">
+      <div
+        ref={cardRef}
+        className={`max-w-5xl mx-auto bg-[#F7F3EE]/80 backdrop-blur-md border border-[#8C7258]/20 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl shadow-[#1A2B24]/15 transition-all duration-[600ms] ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+        }`}
+      >
         {/* Top Part: 2-Column Split Card */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="md:col-span-5">
@@ -24,9 +38,19 @@ export function AboutWithCredentials({ onOpenBooking }) {
           </div>
 
           <div className="md:col-span-7">
-            <p className="text-xs uppercase tracking-[0.14em] text-[#8C7258] font-semibold mb-3">
-              {THERAPIST_ABOUT.eyebrow}
-            </p>
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <p className="text-xs uppercase tracking-[0.14em] text-[#8C7258] font-semibold">
+                {THERAPIST_ABOUT.eyebrow}
+              </p>
+
+              <span className="inline-flex items-center gap-2 text-xs text-[#4B463F] bg-[#C9B79C]/25 border border-[#8C7258]/20 rounded-full px-3 py-1">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-emerald-600 shrink-0"
+                />
+                <span>Accepting 2 new couples this month</span>
+              </span>
+            </div>
 
             <h2
               id="about-credentials-heading"
@@ -81,6 +105,24 @@ export function AboutWithCredentials({ onOpenBooking }) {
               </div>
             ))}
           </div>
+
+          {/* Quiet 3-Step Strip */}
+          <ol className="border-t border-[#8C7258]/20 pt-6 mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            {JOURNEY_STEPS.map((step) => (
+              <li
+                key={step.num}
+                className="flex items-center gap-2 text-[13.5px] text-[#4B463F]"
+              >
+                <span className="font-semibold tracking-[0.06em] text-[#8C7258]">
+                  {step.num}
+                </span>
+                <span aria-hidden="true" className="text-[#8C7258]/60">
+                  &mdash;
+                </span>
+                <span className="font-medium text-[#1C2622]">{step.label}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Leaf } from 'lucide-react';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 
 const FAQS = [
   {
@@ -36,6 +37,7 @@ const FAQS = [
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState(null);
+  const [gridRef, isGridVisible] = useRevealOnScroll();
   const baseId = useId();
   const barkFilterId = `${baseId}-bark-grain`;
 
@@ -92,14 +94,28 @@ export function FaqSection() {
           >
             Things You Might Be Wondering
           </h2>
-          <p className="mt-3.5 font-sans text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#4B463F]">
+
+          {/* Delicate Botanical Divider */}
+          <div
+            aria-hidden="true"
+            className="mt-4 mb-4 flex items-center justify-center gap-3 max-w-[220px] mx-auto"
+          >
+            <span className="h-px flex-1 border-t border-[#8C7258]/25" />
+            <Leaf className="w-3.5 h-3.5 text-[#8C7258] shrink-0" strokeWidth={1.75} />
+            <span className="h-px flex-1 border-t border-[#8C7258]/25" />
+          </div>
+
+          <p className="font-sans text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#4B463F]">
             Starting couples therapy can feel like a big step. Here are honest,
             straightforward answers to help you feel comfortable before we talk.
           </p>
         </div>
 
         {/* Responsive 1 -> 2 -> 3 Column Accordion Card Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 lg:gap-6 items-start">
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 lg:gap-6 items-start"
+        >
           {FAQS.map((faq, index) => {
             const isOpen = openIndex === index;
             const buttonId = `${baseId}-faq-btn-${index}`;
@@ -108,7 +124,12 @@ export function FaqSection() {
             return (
               <div
                 key={faq.question}
-                className={`rounded-2xl bg-[#F7F3EE] p-5 md:p-6 transition-all duration-200 ${
+                style={{ transitionDelay: isGridVisible ? `${index * 60}ms` : '0ms' }}
+                className={`rounded-2xl bg-[#F7F3EE] p-5 md:p-6 transition-all duration-[600ms] ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+                  isGridVisible
+                    ? 'opacity-100 translate-y-0'
+                    : 'opacity-0 translate-y-4'
+                } ${
                   isOpen
                     ? 'border-[1.5px] border-[#8C7258] shadow-sm'
                     : 'border border-[#C9B79C]/50 hover:border-[#8C7258]/70 hover:shadow-md'
@@ -158,6 +179,11 @@ export function FaqSection() {
             );
           })}
         </div>
+
+        {/* Quiet Centered Pull-Quote */}
+        <blockquote className="text-base sm:text-lg italic text-[#4B463F] max-w-xl mx-auto text-center mt-12">
+          &ldquo;You don&rsquo;t have to figure out how to say it perfectly&mdash;you just have to show up together.&rdquo;
+        </blockquote>
       </div>
     </section>
   );
