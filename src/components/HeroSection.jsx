@@ -1,0 +1,86 @@
+import { Check } from 'lucide-react';
+
+// Calm nature/water placeholder image — swap this URL with your approved hero backdrop
+const HERO_BG_IMAGE_URL =
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1800&q=80';
+
+const TRUST_BADGES = [
+  '50-minute sessions',
+  'In-person in Austin',
+  'Online across TX',
+];
+
+export function HeroSection({ onOpenBooking }) {
+  return (
+    <section
+      id="home"
+      aria-labelledby="hero-heading"
+      className="relative overflow-hidden min-h-[calc(100svh-64px)] lg:min-h-[82vh] lg:max-h-[860px] flex items-center justify-center bg-pine-dark"
+    >
+      {/* Layer 1: Full-Bleed Background Image */}
+      <img
+        src={HERO_BG_IMAGE_URL}
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        className="absolute inset-0 w-full h-full object-cover object-center"
+      />
+
+      {/* Layer 2: Dark Botanical Gradient Scrim for WCAG AA+ Readability */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-[#162C24]/70 via-[#162C24]/55 to-[#162C24]/75"
+      />
+
+      {/* Layer 3: Centered Hero Content */}
+      <div className="relative z-10 w-full px-5 py-12 lg:px-8 lg:py-20 max-w-3xl mx-auto text-center flex flex-col items-center justify-center">
+        <p className="text-[11px] lg:text-xs uppercase tracking-[0.14em] text-sand font-medium mb-3 lg:mb-4">
+          COUPLES THERAPIST IN AUSTIN
+        </p>
+
+        <h1
+          id="hero-heading"
+          className="font-script text-[48px] leading-[1.1] text-linen font-normal mb-5 drop-shadow-sm lg:text-[76px] lg:leading-[1.05] lg:mb-6"
+        >
+          Break the Cycle. Rebuild the Connection.
+        </h1>
+
+        <p className="font-sans text-[15.5px] leading-[1.65] text-linen/90 max-w-[340px] mb-8 lg:text-[18px] lg:max-w-xl lg:mb-10">
+          It&rsquo;s exhausting to keep having the same conversation without feeling any
+          closer. Together, we&rsquo;ll take the pressure off and find a calmer way for you
+          two to talk through what matters.
+        </p>
+
+        <button
+          type="button"
+          onClick={() => onOpenBooking('session')}
+          className="w-full max-w-[320px] sm:w-auto sm:px-10 h-[54px] rounded-full bg-sand hover:bg-sand-hover text-spruce text-[16px] font-semibold shadow-cta-sand active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-linen focus-visible:ring-offset-2 focus-visible:ring-offset-pine-dark"
+        >
+          Schedule Your First Session
+        </button>
+
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 max-w-[360px] sm:max-w-xl">
+          {TRUST_BADGES.map((label) => (
+            <div
+              key={label}
+              className="inline-flex items-center gap-1.5 rounded-full bg-linen/[0.12] border border-linen/20 backdrop-blur-sm px-3 py-1.5 text-[12.5px] font-medium text-linen/95"
+            >
+              <Check className="w-3.5 h-3.5 text-sand shrink-0" strokeWidth={2.5} aria-hidden="true" />
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onOpenBooking('consult')}
+          className="text-[13.5px] text-sand underline underline-offset-4 mt-5 py-1 hover:text-linen active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-linen focus-visible:ring-offset-2 focus-visible:ring-offset-pine-dark rounded"
+        >
+          Not sure where to start? Book a free 15-min intro call &rarr;
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export default HeroSection;

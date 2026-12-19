@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Warm Peanut';
+  src:
+    local('Warm Peanut'),
+    local('WarmPeanut'),
+    url('/fonts/WarmPeanut.woff2') format('woff2'),
+    url('/fonts/WarmPeanut.woff') format('woff'),
+    url('/fonts/WarmPeanut.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 80px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: #EEF2EE;
+    color: #1C2622;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgba(22, 44, 36, 0.58);
+    backdrop-filter: blur(6px);
+  }
+}
