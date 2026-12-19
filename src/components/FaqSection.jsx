@@ -37,6 +37,7 @@ const FAQS = [
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState(null);
   const baseId = useId();
+  const barkFilterId = `${baseId}-bark-grain`;
 
   const toggleCard = (index) => {
     setOpenIndex((prev) => (prev === index ? null : index));
@@ -46,9 +47,40 @@ export function FaqSection() {
     <section
       id="faqs"
       aria-labelledby="faqs-heading"
-      className="bg-[#F7F5F0] py-16 md:py-20 lg:py-24"
+      className="relative overflow-hidden bg-[#D8C8B4] py-16 md:py-20 lg:py-24"
     >
-      <div className="px-5 md:px-8 lg:max-w-6xl lg:mx-auto">
+      {/* Subtle Organic Vertical Bark-Grain Texture (faded at top seam) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 12%)',
+          maskImage: 'linear-gradient(to bottom, transparent, black 12%)',
+        }}
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(90deg, rgba(28, 38, 34, 0.45) 0px, rgba(28, 38, 34, 0.45) 1px, transparent 1px, transparent 14px), repeating-linear-gradient(90deg, rgba(140, 114, 88, 0.35) 0px, rgba(140, 114, 88, 0.35) 2px, transparent 2px, transparent 29px)',
+          }}
+        />
+        <svg className="h-full w-full" preserveAspectRatio="none">
+          <filter id={barkFilterId}>
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.14 0.012"
+              numOctaves="3"
+              seed="7"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter={`url(#${barkFilterId})`} />
+        </svg>
+      </div>
+
+      <div className="relative z-10 px-5 md:px-8 lg:max-w-6xl lg:mx-auto">
         {/* Section Header */}
         <div className="text-center mb-10 md:mb-12 lg:max-w-2xl lg:mx-auto lg:mb-14">
           <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[#8C7258] mb-3">
@@ -60,7 +92,7 @@ export function FaqSection() {
           >
             Things You Might Be Wondering
           </h2>
-          <p className="mt-3.5 font-sans text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#4B5752]">
+          <p className="mt-3.5 font-sans text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#4B463F]">
             Starting couples therapy can feel like a big step. Here are honest,
             straightforward answers to help you feel comfortable before we talk.
           </p>
@@ -76,10 +108,10 @@ export function FaqSection() {
             return (
               <div
                 key={faq.question}
-                className={`rounded-2xl bg-white p-5 md:p-6 transition-all duration-200 ${
+                className={`rounded-2xl bg-[#F7F3EE] p-5 md:p-6 transition-all duration-200 ${
                   isOpen
-                    ? 'border-[1.5px] border-[#C9B79C] shadow-sm'
-                    : 'border border-[#E3DFD7] hover:border-[#C9B79C]/80 hover:shadow-md'
+                    ? 'border-[1.5px] border-[#8C7258] shadow-sm'
+                    : 'border border-[#C9B79C]/50 hover:border-[#8C7258]/70 hover:shadow-md'
                 }`}
               >
                 <h3 className="m-0">
@@ -89,7 +121,7 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleCard(index)}
-                    className="w-full text-left flex items-start justify-between gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3D32] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                    className="w-full text-left flex items-start justify-between gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3D32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F3EE]"
                   >
                     <span className="font-sans text-[16px] lg:text-[16.5px] font-semibold leading-[1.4] text-[#1C2622]">
                       {faq.question}
@@ -117,7 +149,7 @@ export function FaqSection() {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="text-[15px] leading-[1.65] text-[#4B5752] pt-3.5 mt-4 border-t border-[#E3DFD7]">
+                    <p className="text-[15px] leading-[1.65] text-[#4B463F] pt-3.5 mt-4 border-t border-[#E3D9CB]">
                       {faq.answer}
                     </p>
                   </div>

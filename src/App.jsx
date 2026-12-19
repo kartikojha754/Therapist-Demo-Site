@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { AboutWithCredentials } from './components/AboutWithCredentials';
 import { BookingModal } from './components/BookingModal';
 import { FaqSection } from './components/FaqSection';
+import { ChatWidget } from './components/ChatWidget';
 
 export function App() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
@@ -30,6 +32,7 @@ export function App() {
 
       <main>
         <HeroSection onOpenBooking={handleOpenBooking} />
+        <AboutWithCredentials onOpenBooking={handleOpenBooking} />
         <FaqSection />
       </main>
 
@@ -39,6 +42,8 @@ export function App() {
         onSelectOption={handleSelectOption}
         onClose={handleCloseBooking}
       />
+
+      <ChatWidget />
     </div>
   );
 }

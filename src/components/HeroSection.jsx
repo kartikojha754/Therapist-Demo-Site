@@ -32,6 +32,12 @@ export function HeroSection({ onOpenBooking }) {
         className="absolute inset-0 bg-gradient-to-b from-[#162C24]/70 via-[#162C24]/55 to-[#162C24]/75"
       />
 
+      {/* Soft Bottom Fade into Deep Pine About Section */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#1A2B24] to-transparent pointer-events-none"
+      />
+
       {/* Layer 3: Centered Hero Content */}
       <div className="relative z-10 w-full px-5 py-12 lg:px-8 lg:py-20 max-w-3xl mx-auto text-center flex flex-col items-center justify-center">
         <p className="text-[11px] lg:text-xs uppercase tracking-[0.14em] text-sand font-medium mb-3 lg:mb-4">
