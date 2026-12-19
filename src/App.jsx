@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { BookingModal } from './components/BookingModal';
+import { FaqSection } from './components/FaqSection';
 
 export function App() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
@@ -29,6 +30,7 @@ export function App() {
 
       <main>
         <HeroSection onOpenBooking={handleOpenBooking} />
+        <FaqSection />
       </main>
 
       <BookingModal
