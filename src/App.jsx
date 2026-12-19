@@ -3,28 +3,33 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutWithCredentials } from './components/AboutWithCredentials';
 import { BookingModal } from './components/BookingModal';
+import { IntakeFormModal } from './components/IntakeFormModal';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { ChatWidget } from './components/ChatWidget';
 
 export function App() {
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [selectedOption, setSelectedOption] = useState(null);
+  // 'closed' | 'choose' | 'intake'
+  const [modalStep, setModalStep] = useState('closed');
+  const [selectedSessionType, setSelectedSessionType] = useState('consult');
 
   const handleOpenBooking = (initialType) => {
     console.log(`[MODEL2 Booking Modal Opened] trigger: "${initialType}"`);
-    setSelectedOption(null);
-    setIsBookingOpen(true);
+    setModalStep('choose');
   };
 
   const handleSelectOption = (option) => {
     console.log(`[MODEL2 Session Selected] type: "${option}"`);
-    setSelectedOption(option);
+    setSelectedSessionType(option);
+    setModalStep('intake');
   };
 
-  const handleCloseBooking = () => {
-    setIsBookingOpen(false);
-    setSelectedOption(null);
+  const handleBackToSchedule = () => {
+    setModalStep('choose');
+  };
+
+  const handleCloseAll = () => {
+    setModalStep('closed');
   };
 
   return (
@@ -40,10 +45,16 @@ export function App() {
       <Footer onOpenBooking={handleOpenBooking} />
 
       <BookingModal
-        isOpen={isBookingOpen}
-        selectedOption={selectedOption}
+        isOpen={modalStep === 'choose'}
         onSelectOption={handleSelectOption}
-        onClose={handleCloseBooking}
+        onClose={handleCloseAll}
+      />
+
+      <IntakeFormModal
+        isOpen={modalStep === 'intake'}
+        sessionType={selectedSessionType}
+        onBack={handleBackToSchedule}
+        onClose={handleCloseAll}
       />
 
       <ChatWidget />
