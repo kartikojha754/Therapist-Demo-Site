@@ -108,7 +108,7 @@ export function Navbar({ onOpenBooking }) {
           <button
             type="button"
             onClick={handleScheduleClick}
-            className="rounded-full bg-pine text-linen text-[14px] font-medium py-2 px-5 hover:bg-pine-dark active:scale-[0.98] transition-all shadow-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 focus-visible:ring-offset-mist"
+            className="animate-nav-cta hover:[animation-play-state:paused] motion-reduce:animate-none rounded-full text-[#F7F3EE] text-[14px] font-medium py-2 px-5 active:scale-[0.98] shadow-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 focus-visible:ring-offset-mist"
           >
             Schedule
           </button>
@@ -119,7 +119,7 @@ export function Navbar({ onOpenBooking }) {
           <button
             type="button"
             onClick={handleScheduleClick}
-            className="rounded-full bg-pine text-linen text-[13.5px] font-medium py-2 px-4 hover:bg-pine-dark active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 focus-visible:ring-offset-mist"
+            className="animate-nav-cta hover:[animation-play-state:paused] motion-reduce:animate-none rounded-full text-[#F7F3EE] text-[13.5px] font-medium py-2 px-4 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 focus-visible:ring-offset-mist"
           >
             Schedule
           </button>

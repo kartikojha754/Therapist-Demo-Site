@@ -57,15 +57,22 @@ export function HeroSection({ onOpenBooking }) {
           two to talk through what matters.
         </p>
 
-        <button
-          type="button"
-          onClick={() => onOpenBooking('session')}
-          className="w-full max-w-[320px] sm:w-auto sm:px-10 h-[54px] rounded-full bg-sand hover:bg-sand-hover text-spruce text-[16px] font-semibold shadow-cta-sand active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-linen focus-visible:ring-offset-2 focus-visible:ring-offset-pine-dark"
-        >
-          Schedule Your First Session
-        </button>
+        <div className="group relative inline-flex flex-col items-center w-full max-w-[320px] sm:w-auto sm:max-w-none mb-6">
+          <button
+            type="button"
+            onClick={() => onOpenBooking('session')}
+            className="animate-hero-cta hover:[animation-play-state:paused] motion-reduce:animate-none relative z-10 w-full sm:w-auto sm:px-10 h-[54px] rounded-full text-[16px] font-semibold shadow-cta-sand active:scale-[0.98] inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-linen focus-visible:ring-offset-2 focus-visible:ring-offset-pine-dark"
+          >
+            Schedule Your First Session
+          </button>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 max-w-[360px] sm:max-w-xl">
+          <span
+            aria-hidden="true"
+            className="animate-levitate-shadow group-hover:[animation-play-state:paused] motion-reduce:animate-none pointer-events-none absolute -bottom-3 left-1/2 h-2.5 w-[78%] rounded-full bg-black/50 blur-md"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5 max-w-[360px] sm:max-w-xl">
           {TRUST_BADGES.map((label) => (
             <div
               key={label}
