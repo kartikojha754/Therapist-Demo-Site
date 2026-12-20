@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutWithCredentials } from './components/AboutWithCredentials';
@@ -7,11 +7,43 @@ import { IntakeFormModal } from './components/IntakeFormModal';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { ChatWidget } from './components/ChatWidget';
+import { AdminLayout } from './admin/AdminLayout';
+
+function isAdminPath() {
+  if (typeof window === 'undefined') return false;
+  return window.location.pathname === '/admin';
+}
 
 export function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState(isAdminPath);
   // 'closed' | 'choose' | 'intake'
   const [modalStep, setModalStep] = useState('closed');
   const [selectedSessionType, setSelectedSessionType] = useState('consult');
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setIsAdminRoute(isAdminPath());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateToLiveSite = () => {
+    window.history.pushState({}, '', '/');
+    setIsAdminRoute(false);
+  };
+
+  if (isAdminRoute) {
+    return (
+      <AdminLayout
+        onBackToSite={navigateToLiveSite}
+        onLogout={() => {
+          console.log('[Admin] Log Out clicked (preview mode)');
+          navigateToLiveSite();
+        }}
+      />
+    );
+  }
 
   const handleOpenBooking = (initialType) => {
     console.log(`[MODEL2 Booking Modal Opened] trigger: "${initialType}"`);
