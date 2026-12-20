@@ -28,6 +28,11 @@ export function App() {
     setModalStep('choose');
   };
 
+  const handleOpenIntake = (sessionType) => {
+    setSelectedSessionType(sessionType);
+    setModalStep('intake');
+  };
+
   const handleCloseAll = () => {
     setModalStep('closed');
   };
@@ -57,7 +62,10 @@ export function App() {
         onClose={handleCloseAll}
       />
 
-      <ChatWidget />
+      <ChatWidget
+        onOpenSchedule={() => handleOpenBooking('chat')}
+        onOpenIntake={handleOpenIntake}
+      />
     </div>
   );
 }

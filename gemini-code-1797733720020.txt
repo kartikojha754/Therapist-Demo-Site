@@ -1,0 +1,79 @@
+https://kartikojha.app.n8n.cloud/agent-webhook/Lf4ePbiitofgDnMx/responses
+```[cite: 5]
+
+### Quick Setup Note on Authentication
+Right now, **Authentication** is set to `None` (*"Anyone with the URL can send messages to the agent."*)[cite: 5]. That's fine for quick local testing while you build the demo, and once you're ready to deploy, you can switch that dropdown to **Header Auth** / **API Key** and keep the key safely inside your Express backend's `.env` file.
+
+Click **Done**, then hit **Publish** in the top-right corner of the agent page so the endpoint goes live[cite: 2, 5].
+
+---
+
+### How to Connect It to Your React `ChatWidget.jsx`
+Since your n8n agent expects **OpenAI's Responses format** (`POST` with `{ input: "..." }`), you can test it directly from `ChatWidget.jsx` right now[cite: 5]. 
+
+Here is the `handleSend` logic (plus automatic `#about` / `#faqs` / modal redirects) you can drop into `ChatWidget.jsx`—or hand to Antigravity:
+
+```javascript
+const N8N_AGENT_URL =
+  "https://kartikojha.app.n8n.cloud/agent-webhook/Lf4ePbiitofgDnMx/responses";
+
+const parseAgentResponse = (data) => {
+  // OpenAI Responses API format returns text in output_text or output[0].content[0].text
+  const rawText =
+    data?.output_text ??
+    data?.output?.[0]?.content?.[0]?.text ??
+    (typeof data?.output === "string" ? data.output : "");
+
+  // Strip optional markdown code fences (```json ... ```) if the model adds them
+  const cleaned = rawText
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  try {
+    const parsed = JSON.parse(cleaned);
+    return {
+      reply: parsed.reply || rawText,
+      action: parsed.action || "none",
+    };
+  } catch {
+    // Fallback if the model replies in plain text instead of JSON
+    return { reply: rawText || "Sorry, I didn't catch that. Could you try again?", action: "none" };
+  }
+};
+
+const handleAction = (action) => {
+  if (!action || action === "none") return;
+
+  if (action.startsWith("#")) {
+    document.querySelector(action)?.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  // Wire these to the props passed from App.jsx
+  if (action === "open_schedule") onOpenSchedule?.();
+  if (action === "open_intake_consult") onOpenIntake?.("consult");
+  if (action === "open_intake_session") onOpenIntake?.("session");
+};
+
+const handleSend = async (userMessage) => {
+  const res = await fetch(N8N_AGENT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      input: userMessage,
+      // Optional: include previous_response_id if you want multi-turn memory via the API
+    }),
+  });
+
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const data = await res.json();
+  const { reply, action } = parseAgentResponse(data);
+
+  // 1. Add `reply` to your messages state
+  // 2. Trigger the redirect/modal after a tiny delay so the user sees the message
+  setTimeout(() => handleAction(action), 400);
+  return reply;
+};

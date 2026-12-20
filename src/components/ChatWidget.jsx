@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { MessageCircle, Send, X } from 'lucide-react';
 
-// TODO: Connect to n8n webhook URL
-const N8N_WEBHOOK_URL = '';
+const N8N_AGENT_URL = '/api/n8n-chat';
 
 const INITIAL_MESSAGES = [
   {
@@ -12,29 +11,49 @@ const INITIAL_MESSAGES = [
   },
 ];
 
-function createSessionId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
+const ALLOWED_SCROLL_TARGETS = new Set(['#home', '#about', '#faqs']);
+
+function parseAgentResponse(data) {
+  const rawText =
+    data?.output_text ??
+    data?.output?.[0]?.content?.[0]?.text ??
+    (typeof data?.output === 'string' ? data.output : '');
+
+  const cleaned = rawText
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    const parsed = JSON.parse(cleaned);
+    return {
+      reply: parsed.reply || rawText || "Sorry, I didn't catch that. Could you try again?",
+      action: parsed.action || 'none',
+    };
+  } catch {
+    return {
+      reply: rawText || "Sorry, I didn't catch that. Could you try again?",
+      action: 'none',
+    };
   }
-  return `session-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export function ChatWidget() {
+export function ChatWidget({ onOpenSchedule, onOpenIntake }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
 
-  const sessionIdRef = useRef(createSessionId());
   const triggerRef = useRef(null);
   const inputRef = useRef(null);
   const messagesEndRef = useRef(null);
-  const typingTimerRef = useRef(null);
+  const actionTimerRef = useRef(null);
   const panelId = useId();
   const titleId = useId();
 
   useEffect(() => {
-    return () => clearTimeout(typingTimerRef.current);
+    return () => clearTimeout(actionTimerRef.current);
   }, []);
 
   useEffect(() => {
@@ -58,75 +77,70 @@ export function ChatWidget() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping, isOpen]);
 
-  const handleSend = async (event) => {
-    event.preventDefault();
-    const trimmed = inputValue.trim();
-    if (!trimmed || isTyping) return;
+  const handleAction = (action) => {
+    if (!action || action === "none") return;
 
-    const userMsg = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: trimmed,
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-    setInputValue('');
-    setIsTyping(true);
-
-    if (N8N_WEBHOOK_URL) {
-      try {
-        const response = await fetch(N8N_WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: trimmed,
-            sessionId: sessionIdRef.current,
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error(`Webhook responded with status ${response.status}`);
-        }
-
-        const data = await response.json();
-        const replyText =
-          data.reply ||
-          data.output ||
-          data.message ||
-          'Thanks for reaching out! Someone from the practice will follow up soon.';
-
-        setMessages((prev) => [
-          ...prev,
-          { id: `bot-${Date.now()}`, sender: 'bot', text: replyText },
-        ]);
-      } catch {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `bot-err-${Date.now()}`,
-            sender: 'bot',
-            text: 'I couldn’t reach the assistant right now. Please try again in a moment or use the Schedule button above.',
-          },
-        ]);
-      } finally {
-        setIsTyping(false);
-      }
+    // Main page sections only
+    if (action === "#home" || action === "#about" || action === "#faqs") {
+      document.querySelector(action)?.scrollIntoView({ behavior: "smooth" });
       return;
     }
 
-    // Demo preview reply when N8N_WEBHOOK_URL is not yet configured
-    clearTimeout(typingTimerRef.current);
-    typingTimerRef.current = setTimeout(() => {
+    // Only open the 2-card Schedule modal when asked to book (never jump straight to the intake form)
+    if (action === "open_schedule") {
+      onOpenSchedule?.();
+      return;
+    }
+
+    // Explicitly ignore direct form redirects
+    // (open_intake_consult / open_intake_session are blocked here)
+  };
+
+  const handleSend = async (event) => {
+    event.preventDefault();
+    const userMessage = inputValue.trim();
+    if (!userMessage || isTyping) return;
+
+    setMessages((prev) => [
+      ...prev,
+      { id: `user-${Date.now()}`, sender: 'user', text: userMessage },
+    ]);
+    setInputValue('');
+    setIsTyping(true);
+
+    try {
+      const response = await fetch(N8N_AGENT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input: userMessage }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const { reply, action } = parseAgentResponse(data);
+
+      setMessages((prev) => [
+        ...prev,
+        { id: `bot-${Date.now()}`, sender: 'bot', text: reply },
+      ]);
+
+      clearTimeout(actionTimerRef.current);
+      actionTimerRef.current = setTimeout(() => handleAction(action), 400);
+    } catch {
       setMessages((prev) => [
         ...prev,
         {
-          id: `bot-${Date.now()}`,
+          id: `bot-err-${Date.now()}`,
           sender: 'bot',
-          text: 'Thanks for asking! Couples therapy sessions are $180 for 50 minutes (in-person in Austin or online across TX), and you can also request a free 15-minute phone consult anytime using the Schedule button above.',
+          text: 'I couldn’t reach the assistant right now. Please try again in a moment or use the Schedule button above.',
         },
       ]);
+    } finally {
       setIsTyping(false);
-    }, 650);
+    }
   };
 
   return (
@@ -180,11 +194,10 @@ export function ChatWidget() {
                   className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[84%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-[1.55] ${
-                      isUser
-                        ? 'bg-[#1F3D32] text-[#F8FAF8] rounded-br-md'
-                        : 'bg-white text-[#1C2622] border border-[#C9B79C]/40 rounded-bl-md shadow-sm'
-                    }`}
+                    className={`max-w-[84%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-[1.55] ${isUser
+                      ? 'bg-[#1F3D32] text-[#F8FAF8] rounded-br-md'
+                      : 'bg-white text-[#1C2622] border border-[#C9B79C]/40 rounded-bl-md shadow-sm'
+                      }`}
                   >
                     {msg.text}
                   </div>
