@@ -9,10 +9,11 @@ import {
   LogOut,
 } from 'lucide-react';
 import { AdminHome } from './pages/AdminHome';
+import { AdminRequests } from './pages/AdminRequests';
 
 const CENTER_TABS = [
   { id: 'home', label: 'Home', fullTitle: 'Home & Analytics', icon: LayoutDashboard },
-  { id: 'requests', label: 'Requests', fullTitle: 'Client Requests', icon: Inbox, badge: 3 },
+  { id: 'requests', label: 'Requests', fullTitle: 'Client Requests', icon: Inbox },
   { id: 'clients', label: 'Clients', fullTitle: 'Active Clients', icon: Users },
   { id: 'calendar', label: 'Calendar', fullTitle: 'Weekly Calendar', icon: Calendar },
 ];
@@ -33,6 +34,7 @@ export function AdminLayout({
   children,
 }) {
   const [activeTab, setActiveTab] = useState('home');
+  const [pendingRequestCount, setPendingRequestCount] = useState(3);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const menuContainerRef = useRef(null);
 
@@ -172,6 +174,7 @@ export function AdminLayout({
             {CENTER_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
+              const badgeCount = tab.id === 'requests' ? pendingRequestCount : 0;
               return (
                 <button
                   key={tab.id}
@@ -186,7 +189,7 @@ export function AdminLayout({
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{tab.label}</span>
-                  {tab.badge && (
+                  {badgeCount > 0 && (
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${
                         isActive
@@ -194,7 +197,7 @@ export function AdminLayout({
                           : 'bg-[#1F3D32]/10 text-[#1F3D32]'
                       }`}
                     >
-                      {tab.badge}
+                      {badgeCount}
                     </span>
                   )}
                 </button>
@@ -311,6 +314,7 @@ export function AdminLayout({
             {CENTER_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
+              const badgeCount = tab.id === 'requests' ? pendingRequestCount : 0;
               return (
                 <button
                   key={tab.id}
@@ -325,7 +329,7 @@ export function AdminLayout({
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{tab.label}</span>
-                  {tab.badge && (
+                  {badgeCount > 0 && (
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
                         isActive
@@ -333,7 +337,7 @@ export function AdminLayout({
                           : 'bg-[#1F3D32]/10 text-[#1F3D32]'
                       }`}
                     >
-                      {tab.badge}
+                      {badgeCount}
                     </span>
                   )}
                 </button>
@@ -348,6 +352,8 @@ export function AdminLayout({
             children
           ) : activeTab === 'home' ? (
             <AdminHome />
+          ) : activeTab === 'requests' ? (
+            <AdminRequests onPendingCountChange={setPendingRequestCount} />
           ) : (
             <section className="rounded-3xl border border-white/80 bg-white/65 p-6 sm:p-8 backdrop-blur-lg shadow-[0_6px_24px_rgba(31,61,50,0.05)]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8C7258]">
