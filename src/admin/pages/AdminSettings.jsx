@@ -8,66 +8,38 @@ import {
   Save,
   Upload,
 } from 'lucide-react';
-
-const INITIAL_FAQS = [
-  {
-    id: 'faq-1',
-    question: 'Do you accept insurance?',
-    answer:
-      'I am an out-of-network, private-pay provider ($180 per 50-minute session). Upon request, I can provide a monthly superbill that you may submit to your insurer for potential out-of-network reimbursement.',
-  },
-  {
-    id: 'faq-2',
-    question: 'How long are sessions?',
-    answer:
-      'Standard couples therapy sessions are 50 minutes. We meet weekly or bi-weekly depending on your goals and schedule.',
-  },
-  {
-    id: 'faq-3',
-    question: 'Do you offer online or in-person sessions?',
-    answer:
-      'Both. You can meet with me in person at my South Austin office or join securely online from anywhere in Texas—whatever feels easiest for your week.',
-  },
-  {
-    id: 'faq-4',
-    question: 'What happens during the free 15-minute phone consult?',
-    answer:
-      'It is a brief, pressure-free conversation for us to talk through what brought you in, answer practical questions, and confirm whether working together feels like the right fit.',
-  },
-];
+import { usePractice } from '../../context/PracticeContext';
 
 const INPUT_CLASS =
   'w-full rounded-xl border border-[#C9B79C]/50 bg-white/80 px-3.5 py-2.5 text-sm text-[#1E2623] placeholder:text-[#8C7258]/70 focus:border-[#1F3D32] focus:outline-none focus:ring-2 focus:ring-[#1F3D32]/15 transition';
 
-export function AdminSettings({
-  initialAvailability = 'Accepting 2 new couples',
-  initialProfileImage = '',
-  onAvailabilityChange,
-  onProfileImageChange,
-}) {
-  const [settings, setSettings] = useState({
-    therapistName: 'Dr. Sarah Jenkins, LMFT',
-    location: 'Austin, TX • Online across Texas',
-    acceptingClients: true,
-    availabilityBadge: initialAvailability,
-    bio: 'With over 8 years of experience in private practice, I offer a calm, grounded space where you don’t have to perform or pretend everything is fine. Whether you’re navigating a rough patch or just feeling distant, we’ll work together at a pace that feels safe for both of you.',
-    sessionPrice: '$180',
-    sessionDuration: '50 min',
-    sessionDescription:
-      'A dedicated 50-minute couples session focused on slowing down conflict, rebuilding emotional safety, and communicating clearly.',
-    consultEnabled: true,
-    consultDuration: '15 min',
-    consultDescription:
-      'A complimentary 15-minute phone call to ask questions, hear my approach, and see if we feel like a good fit.',
-    email: 'hello@sarahjenkinslmft.com',
-    phone: '(512) 555-0190',
-    officeAddress: '1408 South Congress Ave, Suite 210, Austin, TX 78704',
-    practiceHours: 'Tue – Fri · 9:00 AM – 6:00 PM CST',
-  });
+export function AdminSettings() {
+  const { settings: storedSettings, saveSettings } = usePractice();
+  const [settings, setSettings] = useState(() => ({
+    therapistName: storedSettings.therapistName,
+    location: storedSettings.location,
+    acceptingClients: storedSettings.acceptingClients,
+    availabilityBadge: storedSettings.availabilityBadge,
+    bio: storedSettings.bio,
+    sessionPrice: storedSettings.sessionPrice,
+    sessionDuration: storedSettings.sessionDuration,
+    sessionDescription: storedSettings.sessionDescription,
+    consultEnabled: storedSettings.consultEnabled,
+    consultDuration: storedSettings.consultDuration,
+    consultDescription: storedSettings.consultDescription,
+    email: storedSettings.email,
+    phone: storedSettings.phone,
+    officeAddress: storedSettings.officeAddress,
+    practiceHours: storedSettings.practiceHours,
+  }));
 
-  const [profileImage, setProfileImage] = useState(initialProfileImage);
-  const [offers, setOffers] = useState([]);
-  const [faqs, setFaqs] = useState(INITIAL_FAQS);
+  const [profileImage, setProfileImage] = useState(
+    () => storedSettings.profileImage || '',
+  );
+  const [offers, setOffers] = useState(
+    () => storedSettings.additionalOffers || [],
+  );
+  const [faqs, setFaqs] = useState(() => storedSettings.faqs || []);
   const [savedNotice, setSavedNotice] = useState(false);
   const fileInputRef = useRef(null);
   const savedTimerRef = useRef(null);
@@ -119,7 +91,11 @@ export function AdminSettings({
   };
 
   const handleDeleteOffer = (id) => {
-    setOffers((prev) => prev.filter((item) => item.id !== id));
+    setOffers((prev) => {
+      const nextOffers = prev.filter((item) => item.id !== id);
+      saveSettings({ additionalOffers: nextOffers });
+      return nextOffers;
+    });
   };
 
   const handleFaqChange = (id, field, value) => {
@@ -140,7 +116,11 @@ export function AdminSettings({
   };
 
   const handleDeleteFaq = (id) => {
-    setFaqs((prev) => prev.filter((item) => item.id !== id));
+    setFaqs((prev) => {
+      const nextFaqs = prev.filter((item) => item.id !== id);
+      saveSettings({ faqs: nextFaqs });
+      return nextFaqs;
+    });
   };
 
   const handleMoveFaq = (index, direction) => {
@@ -157,12 +137,12 @@ export function AdminSettings({
   const handleSave = (event) => {
     event.preventDefault();
 
-    const nextAvailability = settings.acceptingClients
-      ? settings.availabilityBadge.trim() || 'Accepting new couples'
-      : 'Waitlist Only';
-
-    onAvailabilityChange?.(nextAvailability);
-    onProfileImageChange?.(profileImage);
+    saveSettings({
+      ...settings,
+      profileImage,
+      additionalOffers: offers,
+      faqs,
+    });
 
     // TODO: Connect to Express/MongoDB endpoint (PUT /api/settings)
     console.log('[AdminSettings Saved]', { settings, profileImage, offers, faqs });

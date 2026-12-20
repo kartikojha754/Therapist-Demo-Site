@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
   ChevronDown,
   Mail,
@@ -11,6 +11,11 @@ import {
   UserPlus,
   XCircle,
 } from 'lucide-react';
+import {
+  formatRelativeTime,
+  getDaysAgo,
+  usePractice,
+} from '../../context/PracticeContext';
 
 const FILTER_TABS = [
   { id: 'all', label: 'All' },
@@ -23,69 +28,6 @@ const SUMMARY_WINDOWS = [
   { id: 'today', label: 'Today' },
   { id: '7days', label: 'Last 7 Days' },
   { id: 'all', label: 'All Time' },
-];
-
-const INITIAL_REQUESTS = [
-  {
-    id: 'req-1',
-    names: 'Maya & Sam Patel',
-    submittedAt: '2h ago',
-    daysAgo: 0,
-    type: 'consult',
-    shortType: 'Free 15-min',
-    formatShort: 'Online',
-    formatFull: 'Online • Texas',
-    preferredTime: 'Evenings',
-    email: 'maya.patel@example.com',
-    phone: '(512) 555-0192',
-    note: 'We keep circling the same communication loop around parenting and work schedules. Would love a quick intro call to see if weekly sessions would be a good fit for us.',
-    status: 'New',
-  },
-  {
-    id: 'req-2',
-    names: 'Claire & David Morales',
-    submittedAt: '5h ago',
-    daysAgo: 0,
-    type: 'session',
-    shortType: 'Full 50-min',
-    formatShort: 'In-person',
-    formatFull: 'In-person • Austin',
-    preferredTime: 'Mornings',
-    email: 'claire.morales@example.com',
-    phone: '(512) 555-0148',
-    note: 'We are ready to begin regular in-person couples therapy in Austin. Both of us have flexible Tuesday and Thursday mornings and want to rebuild closeness after a stressful year.',
-    status: 'New',
-  },
-  {
-    id: 'req-3',
-    names: 'Tessa & Jordan Brooks',
-    submittedAt: 'Yesterday',
-    daysAgo: 1,
-    type: 'consult',
-    shortType: 'Free 15-min',
-    formatShort: 'Online',
-    formatFull: 'Online • Texas',
-    preferredTime: 'Afternoons',
-    email: 'tessa.brooks@example.com',
-    phone: '(737) 555-0163',
-    note: 'First time trying couples counseling and a little nervous about what to expect. Hoping to ask a few questions during a brief 15-minute phone call.',
-    status: 'New',
-  },
-  {
-    id: 'req-4',
-    names: 'Noah & Rachel Kim',
-    submittedAt: '2d ago',
-    daysAgo: 2,
-    type: 'session',
-    shortType: 'Full 50-min',
-    formatShort: 'In-person',
-    formatFull: 'In-person • Austin',
-    preferredTime: 'Evenings',
-    email: 'noah.kim@example.com',
-    phone: '(512) 555-0177',
-    note: 'Spoke briefly on Thursday and both felt really comfortable with your approach. Ready to move forward with recurring evening sessions starting next week.',
-    status: 'Call Scheduled',
-  },
 ];
 
 function getStatusBadgeClasses(status) {
@@ -103,22 +45,18 @@ function getStatusBadgeClasses(status) {
   }
 }
 
-export function AdminRequests({ onPendingCountChange }) {
-  const [requests, setRequests] = useState(INITIAL_REQUESTS);
+export function AdminRequests() {
+  const { requests, updateRequestStatus, convertRequestToClient } = usePractice();
   const [activeFilter, setActiveFilter] = useState('all');
   const [summaryWindow, setSummaryWindow] = useState('7days');
   const [openId, setOpenId] = useState(null);
   const baseId = useId();
 
-  const newCount = useMemo(
-    () => requests.filter((req) => req.status === 'New').length,
-    [requests],
-  );
-
   const summaryCounts = useMemo(() => {
     const inWindow = requests.filter((req) => {
-      if (summaryWindow === 'today') return req.daysAgo === 0;
-      if (summaryWindow === '7days') return req.daysAgo <= 7;
+      const days = getDaysAgo(req.submittedAt);
+      if (summaryWindow === 'today') return days === 0;
+      if (summaryWindow === '7days') return days <= 7;
       return true;
     });
 
@@ -129,10 +67,6 @@ export function AdminRequests({ onPendingCountChange }) {
       awaiting: inWindow.filter((req) => req.status === 'New').length,
     };
   }, [requests, summaryWindow]);
-
-  useEffect(() => {
-    onPendingCountChange?.(newCount);
-  }, [newCount, onPendingCountChange]);
 
   const filteredRequests = useMemo(() => {
     return requests.filter((req) => {
@@ -147,12 +81,6 @@ export function AdminRequests({ onPendingCountChange }) {
 
   const toggleRow = (id) => {
     setOpenId((prev) => (prev === id ? null : id));
-  };
-
-  const updateRequestStatus = (id, nextStatus) => {
-    setRequests((prev) =>
-      prev.map((req) => (req.id === id ? { ...req, status: nextStatus } : req)),
-    );
   };
 
   return (
@@ -279,6 +207,7 @@ export function AdminRequests({ onPendingCountChange }) {
             const isNew = req.status === 'New';
             const isConsult = req.type === 'consult';
             const isOnline = req.formatShort === 'Online';
+            const isConverted = req.status === 'Converted';
             const buttonId = `${baseId}-btn-${req.id}`;
             const panelId = `${baseId}-panel-${req.id}`;
 
@@ -337,7 +266,7 @@ export function AdminRequests({ onPendingCountChange }) {
 
                   {/* Right-Aligned Timestamp */}
                   <span className="shrink-0 text-xs text-[#8C7258] tabular-nums">
-                    {req.submittedAt}
+                    {formatRelativeTime(req.submittedAt)}
                   </span>
 
                   {/* Rotating Chevron */}
@@ -382,13 +311,13 @@ export function AdminRequests({ onPendingCountChange }) {
                           </span>
                         </div>
 
-                        {req.status === 'Converted' && (
+                        {isConverted && (
                           <span
                             role="status"
                             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3E7C61]"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            Converted to active client
+                            Added to Active Clients
                           </span>
                         )}
                       </div>
@@ -425,40 +354,43 @@ export function AdminRequests({ onPendingCountChange }) {
                       {/* Action Buttons */}
                       <div className="mt-5 flex flex-col gap-2.5 border-t border-[#1F3D32]/10 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                          <button
-                            type="button"
-                            disabled={req.status === 'Call Scheduled'}
-                            onClick={() =>
-                              updateRequestStatus(req.id, 'Call Scheduled')
-                            }
-                            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1F3D32] px-4 py-2 text-xs font-semibold text-[#FAF6F0] shadow-sm transition-all hover:bg-[#162C24] active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3D32]"
-                          >
-                            <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Accept &amp; Schedule Call</span>
-                          </button>
+                          {!isConverted && (
+                            <button
+                              type="button"
+                              disabled={req.status === 'Call Scheduled'}
+                              onClick={() =>
+                                updateRequestStatus(req.id, 'Call Scheduled')
+                              }
+                              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1F3D32] px-4 py-2 text-xs font-semibold text-[#FAF6F0] shadow-sm transition-all hover:bg-[#162C24] active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3D32]"
+                            >
+                              <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Accept &amp; Schedule Call</span>
+                            </button>
+                          )}
 
-                          <button
-                            type="button"
-                            disabled={req.status === 'Converted'}
-                            onClick={() =>
-                              updateRequestStatus(req.id, 'Converted')
-                            }
-                            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#3E7C61]/30 bg-[#3E7C61]/15 px-4 py-2 text-xs font-semibold text-[#1F3D32] transition-all hover:bg-[#3E7C61]/25 active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3E7C61]"
-                          >
-                            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Convert to Client</span>
-                          </button>
+                          {!isConverted && (
+                            <button
+                              type="button"
+                              onClick={() => convertRequestToClient(req.id)}
+                              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#3E7C61]/30 bg-[#3E7C61]/15 px-4 py-2 text-xs font-semibold text-[#1F3D32] transition-all hover:bg-[#3E7C61]/25 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3E7C61]"
+                            >
+                              <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Convert to Client</span>
+                            </button>
+                          )}
                         </div>
 
-                        <button
-                          type="button"
-                          disabled={req.status === 'Declined'}
-                          onClick={() => updateRequestStatus(req.id, 'Declined')}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#8C7258]/30 px-4 py-2 text-xs font-medium text-[#8C7258] transition-colors hover:bg-[#8C7258]/10 hover:text-[#1E2623] disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C7258]"
-                        >
-                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Decline</span>
-                        </button>
+                        {!isConverted && (
+                          <button
+                            type="button"
+                            disabled={req.status === 'Declined'}
+                            onClick={() => updateRequestStatus(req.id, 'Declined')}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#8C7258]/30 px-4 py-2 text-xs font-medium text-[#8C7258] transition-colors hover:bg-[#8C7258]/10 hover:text-[#1E2623] disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C7258]"
+                          >
+                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Decline</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

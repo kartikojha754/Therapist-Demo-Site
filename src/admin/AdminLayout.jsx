@@ -12,6 +12,7 @@ import { AdminHome } from './pages/AdminHome';
 import { AdminRequests } from './pages/AdminRequests';
 import { AdminClients } from './pages/AdminClients';
 import { AdminSettings } from './pages/AdminSettings';
+import { usePractice } from '../context/PracticeContext';
 
 const CENTER_TABS = [
   { id: 'home', label: 'Home', fullTitle: 'Home & Analytics', icon: LayoutDashboard },
@@ -30,17 +31,17 @@ const TAB_TITLES = {
 
 export function AdminLayout({
   therapistName = 'Dr. Sarah Jenkins',
-  availabilityLabel = 'Accepting 2 new couples',
   onBackToSite,
   onLogout,
   children,
 }) {
+  const { settings, unreadRequestCount } = usePractice();
   const [activeTab, setActiveTab] = useState('home');
-  const [pendingRequestCount, setPendingRequestCount] = useState(3);
-  const [liveAvailability, setLiveAvailability] = useState(availabilityLabel);
-  const [profileImage, setProfileImage] = useState('');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const menuContainerRef = useRef(null);
+
+  const liveAvailability = settings.availabilityLabel || 'Accepting 2 new couples';
+  const profileImage = settings.profileImage || '';
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -178,7 +179,7 @@ export function AdminLayout({
             {CENTER_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
-              const badgeCount = tab.id === 'requests' ? pendingRequestCount : 0;
+              const badgeCount = tab.id === 'requests' ? unreadRequestCount : 0;
               return (
                 <button
                   key={tab.id}
@@ -326,7 +327,7 @@ export function AdminLayout({
             {CENTER_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
-              const badgeCount = tab.id === 'requests' ? pendingRequestCount : 0;
+              const badgeCount = tab.id === 'requests' ? unreadRequestCount : 0;
               return (
                 <button
                   key={tab.id}
@@ -365,16 +366,11 @@ export function AdminLayout({
           ) : activeTab === 'home' ? (
             <AdminHome />
           ) : activeTab === 'requests' ? (
-            <AdminRequests onPendingCountChange={setPendingRequestCount} />
+            <AdminRequests />
           ) : activeTab === 'clients' ? (
             <AdminClients />
           ) : activeTab === 'settings' ? (
-            <AdminSettings
-              initialAvailability={liveAvailability}
-              initialProfileImage={profileImage}
-              onAvailabilityChange={setLiveAvailability}
-              onProfileImageChange={setProfileImage}
-            />
+            <AdminSettings />
           ) : (
             <section className="rounded-3xl border border-white/80 bg-white/65 p-6 sm:p-8 backdrop-blur-lg shadow-[0_6px_24px_rgba(31,61,50,0.05)]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8C7258]">

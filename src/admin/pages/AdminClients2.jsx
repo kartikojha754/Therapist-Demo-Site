@@ -12,6 +12,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { GlassModal } from '../components/GlassModal';
+import { usePractice } from '../../context/PracticeContext';
 
 const FILTER_PILLS = [
   { id: 'all', label: 'All' },
@@ -20,151 +21,8 @@ const FILTER_PILLS = [
   { id: 'inactive', label: 'Inactive' },
 ];
 
-const INITIAL_CLIENTS = [
-  {
-    id: 'cli-1',
-    initials: 'MA',
-    names: 'Maya & Alex Rivera',
-    email: 'maya.rivera@example.com',
-    phone: '(512) 555-0134',
-    format: 'Online • TX',
-    formatKey: 'online',
-    status: 'Active',
-    startedAt: 'Oct 2026',
-    lastSession: 'Dec 20, 2026',
-    nextSession: 'Thu, 10:00 AM',
-    sessionsCount: 8,
-    notes:
-      'Practicing pause-and-repair cues during high-stress weekday evenings. Both partners are showing stronger emotional attunement and quicker de-escalation.',
-    history: [
-      {
-        date: 'Dec 20, 2026',
-        summary:
-          'Reviewed repair conversation from Tuesday; strong progress on softening startup.',
-      },
-      {
-        date: 'Dec 13, 2026',
-        summary:
-          'Explored recurring pursue-withdraw cycle around holiday planning.',
-      },
-      {
-        date: 'Dec 6, 2026',
-        summary: 'Identified shared values and weekly check-in ritual.',
-      },
-    ],
-  },
-  {
-    id: 'cli-2',
-    initials: 'EC',
-    names: 'Elena & Chris Turner',
-    email: 'elena.turner@example.com',
-    phone: '(512) 555-0189',
-    format: 'In-person • Austin',
-    formatKey: 'in-person',
-    status: 'Active',
-    startedAt: 'Sep 2026',
-    lastSession: 'Dec 20, 2026',
-    nextSession: 'Sun, 4:00 PM',
-    sessionsCount: 11,
-    notes:
-      'Focusing on rebuilding trust and transparent weekly logistics. Respond especially well to structured speaker-listener exercises in office.',
-    history: [
-      {
-        date: 'Dec 20, 2026',
-        summary:
-          'Checked in on transparency agreements and shared calendar habits.',
-      },
-      {
-        date: 'Dec 12, 2026',
-        summary:
-          'Worked through defensiveness triggers during financial discussions.',
-      },
-    ],
-  },
-  {
-    id: 'cli-3',
-    initials: 'DP',
-    names: 'Devon & Priya Mehta',
-    email: 'priya.mehta@example.com',
-    phone: '(737) 555-0122',
-    format: 'Online • TX',
-    formatKey: 'online',
-    status: 'Active',
-    startedAt: 'Nov 2026',
-    lastSession: 'Dec 18, 2026',
-    nextSession: 'Fri, 2:00 PM',
-    sessionsCount: 5,
-    notes:
-      'Navigating transition to remote work and balancing extended family boundaries. Very engaged with between-session reflection prompts.',
-    history: [
-      {
-        date: 'Dec 18, 2026',
-        summary: 'Aligned on holiday travel boundaries with extended family.',
-      },
-      {
-        date: 'Dec 11, 2026',
-        summary: 'Mapped attachment needs when feeling overwhelmed.',
-      },
-    ],
-  },
-  {
-    id: 'cli-4',
-    initials: 'HL',
-    names: 'Hannah & Lucas Brooks',
-    email: 'hannah.brooks@example.com',
-    phone: '(512) 555-0165',
-    format: 'In-person • Austin',
-    formatKey: 'in-person',
-    status: 'Active',
-    startedAt: 'Aug 2026',
-    lastSession: 'Dec 17, 2026',
-    nextSession: 'Wed, 11:30 AM',
-    sessionsCount: 14,
-    notes:
-      'Stepping down from weekly to bi-weekly maintenance sessions next month. Consistently using shared stress-reducing conversations.',
-    history: [
-      {
-        date: 'Dec 17, 2026',
-        summary: 'Reviewed 4-month progress and discussed bi-weekly cadence.',
-      },
-      {
-        date: 'Dec 10, 2026',
-        summary:
-          'Strengthened appreciation rituals and weekend reconnection.',
-      },
-    ],
-  },
-  {
-    id: 'cli-5',
-    initials: 'NO',
-    names: 'Nadia & Omar Siddiqui',
-    email: 'nadia.siddiqui@example.com',
-    phone: '(512) 555-0198',
-    format: 'Online • TX',
-    formatKey: 'online',
-    status: 'Inactive',
-    startedAt: 'Jul 2026',
-    lastSession: 'Nov 28, 2026',
-    nextSession: 'Paused',
-    sessionsCount: 9,
-    notes:
-      'Paused for December due to international family travel. Plan to check back in mid-January for a monthly tune-up session.',
-    history: [
-      {
-        date: 'Nov 28, 2026',
-        summary:
-          'Wrap-up session before December travel pause; created maintenance plan.',
-      },
-      {
-        date: 'Nov 14, 2026',
-        summary: 'Practiced naming bids for connection during busy weeks.',
-      },
-    ],
-  },
-];
-
 export function AdminClients2() {
-  const [clients, setClients] = useState(INITIAL_CLIENTS);
+  const { clients, updateClient } = usePractice();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedId, setSelectedId] = useState(null);
@@ -197,50 +55,41 @@ export function AdminClients2() {
   );
 
   const handleUpdateNotes = (id, nextNotes) => {
-    setClients((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, notes: nextNotes } : c)),
-    );
+    updateClient(id, { notes: nextNotes });
   };
 
   const handleLogSession = (id) => {
-    const todayLabel = 'Dec 20, 2026';
-    setClients((prev) =>
-      prev.map((c) =>
-        c.id === id
-          ? {
-              ...c,
-              sessionsCount: c.sessionsCount + 1,
-              lastSession: todayLabel,
-              history: [
-                {
-                  date: todayLabel,
-                  summary: 'Completed 50-minute couples therapy session.',
-                },
-                ...c.history,
-              ],
-            }
-          : c,
-      ),
-    );
+    const todayLabel = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    updateClient(id, (client) => ({
+      sessionsCount: client.sessionsCount + 1,
+      lastSession: todayLabel,
+      history: [
+        {
+          date: todayLabel,
+          summary: 'Completed 50-minute couples therapy session.',
+        },
+        ...client.history,
+      ],
+    }));
   };
 
   const handleToggleStatus = (id) => {
-    setClients((prev) =>
-      prev.map((c) => {
-        if (c.id !== id) return c;
-        const nextStatus = c.status === 'Active' ? 'Inactive' : 'Active';
-        return {
-          ...c,
-          status: nextStatus,
-          nextSession:
-            nextStatus === 'Inactive'
-              ? 'Paused'
-              : c.nextSession === 'Paused'
-                ? 'To be scheduled'
-                : c.nextSession,
-        };
-      }),
-    );
+    updateClient(id, (client) => {
+      const nextStatus = client.status === 'Active' ? 'Inactive' : 'Active';
+      return {
+        status: nextStatus,
+        nextSession:
+          nextStatus === 'Inactive'
+            ? 'Paused'
+            : client.nextSession === 'Paused'
+              ? 'To be scheduled'
+              : client.nextSession,
+      };
+    });
   };
 
   return (

@@ -1,14 +1,29 @@
 import { THERAPIST_ABOUT } from '../data/therapistAboutData';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
-
-const JOURNEY_STEPS = [
-  { num: '01', label: 'Free 15-min call' },
-  { num: '02', label: 'First 50-min session' },
-  { num: '03', label: 'Steady weekly progress' },
-];
+import { usePractice } from '../context/PracticeContext';
 
 export function AboutWithCredentials({ onOpenBooking }) {
+  const { settings } = usePractice();
   const [cardRef, isVisible] = useRevealOnScroll();
+
+  const portraitSrc = settings.profileImage || THERAPIST_ABOUT.photoUrl;
+  const displayName = settings.therapistName || THERAPIST_ABOUT.name;
+  const displayBio = settings.bio || THERAPIST_ABOUT.bio;
+  const displayLocation = settings.location || 'Austin, TX • Online across Texas';
+
+  const journeySteps = [
+    {
+      num: '01',
+      label: settings.consultEnabled
+        ? `Free ${settings.consultDuration || '15 min'} call`
+        : 'Initial inquiry',
+    },
+    {
+      num: '02',
+      label: `First ${settings.sessionDuration || '50 min'} session`,
+    },
+    { num: '03', label: 'Steady weekly progress' },
+  ];
 
   return (
     <section
@@ -27,8 +42,8 @@ export function AboutWithCredentials({ onOpenBooking }) {
           <div className="md:col-span-5">
             <div className="max-w-[300px] mx-auto md:max-w-none">
               <img
-                src={THERAPIST_ABOUT.photoUrl}
-                alt={THERAPIST_ABOUT.photoAlt}
+                src={portraitSrc}
+                alt={`Portrait of ${displayName}`}
                 loading="lazy"
                 width={900}
                 height={1125}
@@ -46,9 +61,11 @@ export function AboutWithCredentials({ onOpenBooking }) {
               <span className="inline-flex items-center gap-2 text-xs text-[#4B463F] bg-[#C9B79C]/25 border border-[#8C7258]/20 rounded-full px-3 py-1">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-emerald-600 shrink-0"
+                  className={`h-2 w-2 rounded-full shrink-0 ${
+                    settings.acceptingClients ? 'bg-emerald-600' : 'bg-[#B87D4B]'
+                  }`}
                 />
-                <span>Accepting 2 new couples this month</span>
+                <span>{settings.availabilityLabel || 'Accepting 2 new couples'}</span>
               </span>
             </div>
 
@@ -56,15 +73,19 @@ export function AboutWithCredentials({ onOpenBooking }) {
               id="about-credentials-heading"
               className="text-3xl md:text-4xl font-semibold text-[#1C2622] mb-2"
             >
-              {THERAPIST_ABOUT.name}
+              {displayName}
             </h2>
+
+            <p className="text-sm font-medium text-[#8C7258] mb-3">
+              {displayLocation}
+            </p>
 
             <p className="text-lg text-[#8C7258] font-medium mb-4">
               {THERAPIST_ABOUT.hook}
             </p>
 
             <p className="text-[15.5px] leading-[1.7] text-[#4B463F] mb-6">
-              {THERAPIST_ABOUT.bio}
+              {displayBio}
             </p>
 
             <div className="flex flex-wrap gap-2 mb-6">
@@ -78,13 +99,15 @@ export function AboutWithCredentials({ onOpenBooking }) {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => onOpenBooking?.('consult')}
-              className="text-[14.5px] font-medium text-[#8C7258] underline underline-offset-4 hover:text-[#1F3D32] active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3D32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F3EE] rounded"
-            >
-              {THERAPIST_ABOUT.actionLabel}
-            </button>
+            {settings.consultEnabled && (
+              <button
+                type="button"
+                onClick={() => onOpenBooking?.('consult')}
+                className="text-[14.5px] font-medium text-[#8C7258] underline underline-offset-4 hover:text-[#1F3D32] active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3D32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F3EE] rounded"
+              >
+                Book a free {settings.consultDuration || '15 min'} intro call &rarr;
+              </button>
+            )}
           </div>
         </div>
 
@@ -108,7 +131,7 @@ export function AboutWithCredentials({ onOpenBooking }) {
 
           {/* Quiet 3-Step Strip */}
           <ol className="border-t border-[#8C7258]/20 pt-6 mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-            {JOURNEY_STEPS.map((step) => (
+            {journeySteps.map((step) => (
               <li
                 key={step.num}
                 className="flex items-center gap-2 text-[13.5px] text-[#4B463F]"

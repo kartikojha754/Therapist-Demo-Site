@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { ArrowLeft, Check, X } from 'lucide-react';
 import { useNativeDialog } from '../hooks/useNativeDialog';
+import { usePractice } from '../context/PracticeContext';
 
 const INITIAL_FORM_DATA = {
   names: '',
@@ -17,7 +18,13 @@ const TIME_OPTIONS = ['Mornings', 'Afternoons', 'Evenings'];
 const INPUT_CLASS =
   'w-full bg-white/80 border border-[#D6CCB9] rounded-xl px-4 py-3 text-[15px] text-[#1C2622] placeholder:text-[#8A8277] focus:outline-none focus:border-[#1F3D32] focus:ring-2 focus:ring-[#1F3D32]/15 transition';
 
-export function IntakeFormModal({ isOpen, sessionType = 'consult', onBack, onClose }) {
+export function IntakeFormModal({
+  isOpen,
+  sessionType = 'consult',
+  onBack,
+  onClose,
+}) {
+  const { settings, addRequest } = usePractice();
   const dialogRef = useRef(null);
   const titleId = useId();
   const namesId = useId();
@@ -38,11 +45,20 @@ export function IntakeFormModal({ isOpen, sessionType = 'consult', onBack, onClo
 
   const handleNativeClose = useNativeDialog(dialogRef, isOpen, resetAndClose);
 
-  const isConsult = sessionType === 'consult';
+  const isOffer = typeof sessionType === 'object' && sessionType?.type === 'offer';
+  const isConsult = !isOffer && sessionType === 'consult';
+
   const sessionBadgeLabel = isConsult
-    ? 'Free 15-min phone consult'
-    : '50-min session • $180';
-  const submitLabel = isConsult ? 'Request Consult' : 'Request First Session';
+    ? `Free ${settings.consultDuration || '15-min'} phone consult`
+    : isOffer
+      ? `${sessionType.title}${sessionType.price ? ` • ${sessionType.price}` : ''}`
+      : `${settings.sessionDuration || '50-min'} session • ${settings.sessionPrice || '$180'}`;
+
+  const submitLabel = isConsult
+    ? 'Request Consult'
+    : isOffer
+      ? 'Request Offer'
+      : 'Request First Session';
 
   const handleFieldChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -62,10 +78,11 @@ export function IntakeFormModal({ isOpen, sessionType = 'consult', onBack, onClo
     // TODO: Connect to Express/MongoDB endpoint
     // POST /api/appointments
     // Payload: { ...formData, sessionType, price: sessionType === 'session' ? 180 : 0 }
-    console.log('[MODEL2 Intake Submitted]', {
+    addRequest({
       ...formData,
-      sessionType,
-      price: sessionType === 'session' ? 180 : 0,
+      sessionType: isOffer ? 'offer' : isConsult ? 'consult' : 'session',
+      offerTitle: isOffer ? sessionType.title : undefined,
+      offerPrice: isOffer ? sessionType.price : undefined,
     });
 
     setIsSubmitting(false);

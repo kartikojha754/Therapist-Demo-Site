@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { usePractice } from '../context/PracticeContext';
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home', href: '#home' },
@@ -8,6 +9,7 @@ const NAV_LINKS = [
 ];
 
 export function Navbar({ onOpenBooking }) {
+  const { settings } = usePractice();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const drawerId = useId();
@@ -171,7 +173,7 @@ export function Navbar({ onOpenBooking }) {
               <path d="M37 32.5C39.8 32.7 42 33.1 43.8 33.6" stroke="#EFEAE2" strokeWidth="0.7" strokeLinecap="round" />
             </svg>
           </span>
-          <span>Dr. Sarah Jenkins, LMFT</span>
+          <span>{settings.therapistName}</span>
         </a>
 
         {/* Desktop Inline Navigation */}

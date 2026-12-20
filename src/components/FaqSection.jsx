@@ -1,45 +1,18 @@
 import { useId, useState } from 'react';
 import { ChevronDown, Leaf } from 'lucide-react';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
-
-const FAQS = [
-  {
-    question: 'How much does a session cost?',
-    answer:
-      'Sessions are $180 for a full 50-minute appointment. I keep pricing transparent and straightforward—no surprise billing or hidden fees.',
-  },
-  {
-    question: 'Do you offer a free consultation first?',
-    answer:
-      'Yes. You can book a free 15-minute phone consult so both of you can ask questions, get a feel for my style, and see if we’re a good fit.',
-  },
-  {
-    question: 'Should both of us attend every session?',
-    answer:
-      'Usually, yes—our goal is helping you communicate together. Occasionally, we may schedule a brief individual check-in if it supports your progress.',
-  },
-  {
-    question: 'Do you offer in-person or online sessions?',
-    answer:
-      'Both. You can meet with me in person at my Austin office or join securely online from anywhere in Texas—whatever feels easiest for your week.',
-  },
-  {
-    question: 'What happens during our first session?',
-    answer:
-      'There’s no pressure to "fix" everything on day one. We’ll simply talk through what brought you in, what you both hope for, and how we can move forward calmly.',
-  },
-  {
-    question: 'How long do couples usually stay in therapy?',
-    answer:
-      'Every couple moves at their own pace. Some come for a few months to work through a specific rough patch; others prefer ongoing support to stay connected.',
-  },
-];
+import { usePractice } from '../context/PracticeContext';
 
 export function FaqSection() {
+  const { settings } = usePractice();
   const [openIndex, setOpenIndex] = useState(null);
   const [gridRef, isGridVisible] = useRevealOnScroll();
   const baseId = useId();
   const barkFilterId = `${baseId}-bark-grain`;
+
+  const faqs = (settings.faqs || []).filter(
+    (item) => item.question?.trim() && item.answer?.trim(),
+  );
 
   const toggleCard = (index) => {
     setOpenIndex((prev) => (prev === index ? null : index));
@@ -116,14 +89,14 @@ export function FaqSection() {
           ref={gridRef}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 lg:gap-6 items-start"
         >
-          {FAQS.map((faq, index) => {
+          {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             const buttonId = `${baseId}-faq-btn-${index}`;
             const panelId = `${baseId}-faq-panel-${index}`;
 
             return (
               <div
-                key={faq.question}
+                key={faq.id || faq.question}
                 style={{ transitionDelay: isGridVisible ? `${index * 60}ms` : '0ms' }}
                 className={`rounded-2xl bg-[#F7F3EE] p-5 md:p-6 transition-all duration-[600ms] ease-out motion-reduce:transition-none motion-reduce:transform-none ${
                   isGridVisible
