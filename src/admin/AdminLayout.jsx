@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { AdminHome } from './pages/AdminHome';
 import { AdminRequests } from './pages/AdminRequests';
+import { AdminClients } from './pages/AdminClients';
 
 const CENTER_TABS = [
   { id: 'home', label: 'Home', fullTitle: 'Home & Analytics', icon: LayoutDashboard },
@@ -82,7 +83,7 @@ export function AdminLayout({
       <div className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-4 sm:px-6 lg:px-8">
         {/* 3-Zone Floating Glassmorphic Topbar */}
         <header className="sticky top-4 z-30 mb-8 space-y-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="relative z-40 flex items-center justify-between gap-3">
           {/* Left Zone — Brand & Therapist Identity */}
           <button
             type="button"
@@ -235,7 +236,7 @@ export function AdminLayout({
             </button>
 
             {/* Avatar / Account Menu */}
-            <div ref={menuContainerRef} className="relative">
+            <div ref={menuContainerRef} className="relative z-50">
               <button
                 type="button"
                 aria-expanded={accountMenuOpen}
@@ -250,7 +251,7 @@ export function AdminLayout({
               {accountMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2.5 w-60 rounded-2xl border border-white/90 bg-white/85 p-2 backdrop-blur-2xl shadow-[0_20px_50px_rgba(31,61,50,0.14)]"
+                  className="absolute right-0 z-50 mt-2.5 w-60 rounded-2xl border border-white/90 bg-white/85 p-2 backdrop-blur-2xl shadow-[0_20px_50px_rgba(31,61,50,0.14)]"
                 >
                   <div className="rounded-xl bg-[#FAF6F0]/80 px-3 py-2.5 mb-1.5 border border-[#C9B79C]/30">
                     <p className="text-xs font-semibold text-[#1F3D32]">{therapistName}</p>
@@ -309,7 +310,7 @@ export function AdminLayout({
           {/* Mobile Scrollable Glass Pill Row Directly Below Header (< md) */}
           <nav
             aria-label="Mobile workspace sections"
-            className="flex md:hidden items-center gap-1 overflow-x-auto rounded-full bg-white/55 p-1.5 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_rgba(31,61,50,0.06)]"
+            className="relative z-10 flex md:hidden items-center gap-1 overflow-x-auto rounded-full bg-white/55 p-1.5 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_rgba(31,61,50,0.06)]"
           >
             {CENTER_TABS.map((tab) => {
               const Icon = tab.icon;
@@ -354,6 +355,8 @@ export function AdminLayout({
             <AdminHome />
           ) : activeTab === 'requests' ? (
             <AdminRequests onPendingCountChange={setPendingRequestCount} />
+          ) : activeTab === 'clients' ? (
+            <AdminClients />
           ) : (
             <section className="rounded-3xl border border-white/80 bg-white/65 p-6 sm:p-8 backdrop-blur-lg shadow-[0_6px_24px_rgba(31,61,50,0.05)]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8C7258]">
