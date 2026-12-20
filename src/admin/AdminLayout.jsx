@@ -11,6 +11,7 @@ import {
 import { AdminHome } from './pages/AdminHome';
 import { AdminRequests } from './pages/AdminRequests';
 import { AdminClients } from './pages/AdminClients';
+import { AdminSettings } from './pages/AdminSettings';
 
 const CENTER_TABS = [
   { id: 'home', label: 'Home', fullTitle: 'Home & Analytics', icon: LayoutDashboard },
@@ -36,6 +37,8 @@ export function AdminLayout({
 }) {
   const [activeTab, setActiveTab] = useState('home');
   const [pendingRequestCount, setPendingRequestCount] = useState(3);
+  const [liveAvailability, setLiveAvailability] = useState(availabilityLabel);
+  const [profileImage, setProfileImage] = useState('');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const menuContainerRef = useRef(null);
 
@@ -243,9 +246,17 @@ export function AdminLayout({
                 aria-haspopup="menu"
                 aria-label="Therapist account menu"
                 onClick={() => setAccountMenuOpen((prev) => !prev)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-[#1F3D32] text-xs font-semibold text-[#FAF6F0] shadow-[0_8px_24px_rgba(31,61,50,0.18)] transition-all hover:bg-[#162C24] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3D32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6F0]"
+                className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/80 bg-[#1F3D32] text-xs font-semibold text-[#FAF6F0] shadow-[0_8px_24px_rgba(31,61,50,0.18)] transition-all hover:bg-[#162C24] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3D32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6F0]"
               >
-                SJ
+                {profileImage ? (
+                  <img
+                    src={profileImage}
+                    alt={therapistName}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  'SJ'
+                )}
               </button>
 
               {accountMenuOpen && (
@@ -257,7 +268,7 @@ export function AdminLayout({
                     <p className="text-xs font-semibold text-[#1F3D32]">{therapistName}</p>
                     <div className="mt-1 flex items-center gap-1.5 text-[11.5px] font-medium text-[#3E7C61]">
                       <span className="h-2 w-2 rounded-full bg-[#3E7C61]" aria-hidden="true" />
-                      <span>{availabilityLabel}</span>
+                      <span>{liveAvailability}</span>
                     </div>
                   </div>
 
@@ -357,6 +368,13 @@ export function AdminLayout({
             <AdminRequests onPendingCountChange={setPendingRequestCount} />
           ) : activeTab === 'clients' ? (
             <AdminClients />
+          ) : activeTab === 'settings' ? (
+            <AdminSettings
+              initialAvailability={liveAvailability}
+              initialProfileImage={profileImage}
+              onAvailabilityChange={setLiveAvailability}
+              onProfileImageChange={setProfileImage}
+            />
           ) : (
             <section className="rounded-3xl border border-white/80 bg-white/65 p-6 sm:p-8 backdrop-blur-lg shadow-[0_6px_24px_rgba(31,61,50,0.05)]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8C7258]">
